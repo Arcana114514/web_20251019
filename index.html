@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MikuFans+ — 视频站首页</title>
+  <style>
+    :root {
+      --bg: #0f1320;
+      --panel: #141a2a;
+      --text: #eaeefb;
+      --muted: #9aa4c7;
+      --brand: #49c3ff;
+      --chip: #203050;
+      --accent: #7ef5d4;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, "Microsoft YaHei", Roboto, Ubuntu, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .header { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(140%) blur(8px); background: rgba(20,26,42,.7); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .nav { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 180px 1fr 280px; align-items: center; gap: 16px; padding: 12px 16px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+    .logo .mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--brand), var(--accent)); display: grid; place-items: center; font-size: 18px; color: #001221; }
+    .menu { display: flex; gap: 18px; }
+    .menu a { color: var(--muted); font-weight: 600; }
+    .menu a.active { color: var(--text); }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+    .search { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid rgba(255,255,255,.06); padding: 8px 10px; border-radius: 10px; }
+    .search input { flex: 1; background: transparent; border: none; color: var(--text); outline: none; }
+    .btn { padding: 8px 12px; border-radius: 8px; background: var(--panel); border: 1px solid rgba(255,255,255,.08); color: var(--text); cursor: pointer; }
+
+    /* Hero */
+    .hero { max-width: 1200px; margin: 16px auto 0; }
+    .carousel { position: relative; height: 320px; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+    .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; background-size: cover; background-position: center; }
+    .slide.active { opacity: 1; }
+    .hero-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,0)); color: #fff; }
+    .hero-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .hero-desc { color: #e0e6ff; font-size: 14px; }
+    .dots { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; }
+    .dot.active { background: #fff; }
+
+    /* Chips */
+    .chips { max-width: 1200px; margin: 14px auto 0; display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 8px 12px; background: var(--chip); color: #d6e4ff; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+
+    /* Layout */
+    .layout { max-width: 1200px; margin: 14px auto 24px; display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .thumb { position: relative; height: 140px; background: #1b2336; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .duration { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; font-size: 12px; border-radius: 6px; background: rgba(0,0,0,.6); color: #fff; }
+    .play { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: #fff; background: rgba(0,0,0,.4); padding: 2px 6px; border-radius: 6px; }
+    .card-body { padding: 10px; display: grid; gap: 8px; }
+    .title { font-weight: 700; line-height: 1.3; }
+    .meta { color: var(--muted); font-size: 13px; display: flex; gap: 10px; }
+
+    /* Sidebar */
+    .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 12px; }
+    .panel h3 { margin: 0 0 10px; font-size: 16px; }
+    .rank { display: grid; gap: 10px; }
+    .rank-item { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; }
+    .rank-item img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+    .rank-item .r-title { font-size: 14px; font-weight: 600; }
+    .rank-item .r-meta { color: var(--muted); font-size: 12px; }
+
+    /* Footer */
+    .footer { max-width: 1200px; margin: 24px auto; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.06); }
+
+    /* Responsive */
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .nav { grid-template-columns: 1fr; } .menu { display:none; } .grid { grid-template-columns: repeat(2, 1fr); } .carousel { height: 220px; } }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="nav">
+      <div class="logo">
+        <div class="mark">ミ</div>
+        <a href="#">MikuFans+</a>
+      </div>
+      <nav class="menu">
+        <a class="active" href="#">首页</a>
+        <a href="#">分类</a>
+        <a href="#">排行榜</a>
+        <a href="#">发现</a>
+      </nav>
+      <div class="actions">
+        <div class="search"><span>🔎</span><input id="q" placeholder="搜索视频 / UP / 标签" /><button class="btn" id="btnSearch">搜索</button></div>
+        <button class="btn" id="btnTheme">🌙 主题</button>
+        <div class="avatar" title="我的"><span>👤</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="carousel" id="carousel">
+      <div class="slide active" style="background-image:url('https://picsum.photos/id/431/1200/600');">
+        <div class="hero-info">
+          <div class="hero-title">「初音未来 16th」纪念演唱会精华</div>
+          <div class="hero-desc">全场高清重温，灯光舞美与现场互动极致呈现</div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://picsum.photos/id/352/1200/600');">
+        <div class="hero-info">
+          <div class="hero-title">热血MAD合辑：燃到起飞！</div>
+          <div class="hero-desc">精选剪辑与音乐节奏，带你进入高燃瞬间</div>
+        </div>
+      </div>
+      <div class="slide" style="background-image:url('https://picsum.photos/id/1025/1200/600');">
+        <div class="hero-info">
+          <div class="hero-title">VOCALOID翻唱集：温柔与力量并存</div>
+          <div class="hero-desc">人气UP主演绎经典曲目，声线美到心碎</div>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- Chips -->
+  <div class="chips">
+    <span class="chip">初音</span>
+    <span class="chip">VOCALOID</span>
+    <span class="chip">翻唱</span>
+    <span class="chip">MAD</span>
+    <span class="chip">LIVE</span>
+    <span class="chip">配音</span>
+    <span class="chip">音乐</span>
+    <span class="chip">手书</span>
+  </div>
+
+  <!-- Layout -->
+  <div class="layout">
+    <!-- Grid -->
+    <section class="grid" id="grid"></section>
+
+    <!-- Sidebar -->
+    <aside>
+      <div class="panel">
+        <h3>本周热榜</h3>
+        <div class="rank" id="rank"></div>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h3>公告</h3>
+        <div style="color:var(--muted); font-size:13px;">欢迎来到 MikuFans+，这是一份示例首页。你可以把它接入真实数据或改成自己的风格。</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div>© 2025 MikuFans+ Demo · 仅作演示用</div>
+    <div><a href="#">关于</a> · <a href="#">反馈</a> · <a href="#">协议</a></div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const themes = {
+      dark: { bg:'#0f1320', panel:'#141a2a', text:'#eaeefb', muted:'#9aa4c7', chip:'#203050' },
+      light:{ bg:'#f7f8fc', panel:'#ffffff', text:'#0b1430', muted:'#55627f', chip:'#e9eef9' }
+    };
+    const setTheme = t => {
+      const v = themes[t];
+      for (const k in v) document.documentElement.style.setProperty('--'+k, v[k]);
+    };
+    let isDark = true;
+    document.getElementById('btnTheme').onclick = () => { isDark = !isDark; setTheme(isDark? 'dark':'light'); };
+
+    // Search
+    document.getElementById('btnSearch').onclick = () => {
+      const q = document.getElementById('q').value.trim();
+      if (!q) return alert('请输入关键词');
+      alert('搜索：' + q + '（示例，无真实接口）');
+    };
+
+    // Mock data
+    const videos = Array.from({length: 12}).map((_, i) => ({
+      id:i+1,
+      title:['【高燃】初音未来 x EDM 现场混剪','超治愈！深夜翻唱舒压合集','十年经典MAD，你还记得吗？','LIVE现场：光与影的交响','VOCALOID中文原创·破茧','动感节奏·运动必备歌单'][i%6],
+      cover:`https://picsum.photos/seed/miku${i}/400/260`,
+      author:['星海十三','远坂凛','音景计划','海底电站','岚の手记','北境之声'][i%6],
+      views: Math.floor(10_000 + Math.random()*900_000),
+      duration: ['03:24','12:10','08:45','04:58','02:36','09:01'][i%6]
+    }));
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = videos.map(v => `
+      <article class="card">
+        <div class="thumb">
+          <img loading="lazy" src="${v.cover}" alt="${v.title}" />
+          <span class="play">▶ 播放</span>
+          <span class="duration">${v.duration}</span>
+        </div>
+        <div class="card-body">
+          <div class="title">${v.title}</div>
+          <div class="meta"><span>${v.author}</span><span>·</span><span>${v.views.toLocaleString()} 次观看</span></div>
+        </div>
+      </article>
+    `).join('');
+
+    // Rank
+    const rank = document.getElementById('rank');
+    rank.innerHTML = videos.slice(0,7).map((v, idx) => `
+      <div class="rank-item">
+        <img loading="lazy" src="${v.cover}" alt="${v.title}" />
+        <div>
+          <div class="r-title">${idx+1}. ${v.title}</div>
+          <div class="r-meta">${v.author} · ${v.views.toLocaleString()} 次观看</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Carousel
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = document.getElementById('dots');
+    dots.innerHTML = slides.map((_,i)=>`<span class="dot ${i===0?'active':''}" data-i="${i}"></span>`).join('');
+    const dotEls = Array.from(dots.children);
+    let cur = 0; let timer;
+    const show = i => { slides.forEach((s,idx)=> s.classList.toggle('active', idx===i)); dotEls.forEach((d,idx)=> d.classList.toggle('active', idx===i)); cur = i; };
+    const play = () => { clearInterval(timer); timer = setInterval(()=> show((cur+1)%slides.length), 3800); };
+    dotEls.forEach(d => d.onclick = () => { show(+d.dataset.i); play(); });
+    play();
+  </script>
+</body>
+</html>
